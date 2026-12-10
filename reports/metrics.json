@@ -1,0 +1,46 @@
+{
+  "buoy": "San Francisco (NDBC 46026)",
+  "tide_station": "9414290",
+  "test_year": 2023,
+  "train_hours": 78382,
+  "test_hours": 8751,
+  "height": {
+    "mae": 0.412,
+    "baseline_mae_always_average": 0.657,
+    "r2": 0.588,
+    "range_90pct_coverage": 0.811
+  },
+  "period": {
+    "mae": 2.301,
+    "baseline_mae_always_average": 2.63,
+    "r2": 0.191,
+    "range_90pct_coverage": 0.864
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.896,
+      "plunging": 0.104,
+      "surging": 0.0
+    },
+    "plunging_auc": 0.79,
+    "plunging_hit_rate_top10pct": 0.242,
+    "plunging_hit_rate_overall": 0.104,
+    "plunging_brier": 0.0852,
+    "plunging_brier_baseline": 0.0931,
+    "avg_predicted_plunging_prob_when_actually_plunging": 0.155,
+    "avg_predicted_plunging_prob_when_actually_spilling": 0.072
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 1.0110258313251046,
+      "tide": 0.002873895736263029,
+      "water_temp": 0.021388747486608534
+    },
+    "period": {
+      "wind": 0.3469909569077361,
+      "tide": 0.014263391874225984,
+      "water_temp": 0.032593509900511464
+    }
+  }
+}
