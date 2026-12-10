@@ -2,9 +2,18 @@
 
 **Goal:** a machine learning model that predicts **wave size** and **wave shape** from **wind**, **tide**, and **water temperature** (how cold or warm the sea is).
 
-**Status (Dec 10, 2026):** Phase A (core model) and E1 (README) are done. The model is trained and saved, and the prediction tool is tested. Phase F (commit and push) is waiting for your go-ahead. Nothing has been committed to GitHub.
-
 **Change from the original plan:** the held-out test year is **2023**, not 2024. The 2024 buoy wind sensor was down for ~90% of the year, leaving only 838 usable hours.
+
+**Status (Dec 10, 2026, second round):** done. Phases A, B (tuning), D (more regions, SoCal focus), E1 (README) and E2 (browser interface) are complete and committed. The rest of this file is the original plan, kept for reference.
+
+What the second round added:
+- **Regions:** seven regions (San Francisco plus Santa Barbara/Ventura, Point Conception, Los Angeles, South Bay, Orange County, San Diego), each paired with an offshore NOAA buoy and a local tide station (`locations.py`).
+- **All the data:** every year NOAA has published, back to 1985: 1.7 million usable hours in total, up from 105,000. A tolerant parser handles old file formats, and sensor-fault filters remove impossible readings.
+- **Tuning:** year-grouped cross-validation over three regions. Extra wind and water-temperature features helped a little (0.8063 → 0.8006). A 15-configuration search found the model on a plateau (best 0.8001), so the faster settings were adopted.
+- **Honest testing:** each region holds out its latest complete year, then the shipped model is refit on every hour.
+- **Interface:** `ui/index.html` runs the exported trees in the browser and matches Python to within 1e-16.
+
+Possible next steps: weight recent years more heavily; add real-time NOAA wind and tide forecasts (forecast mode, E3); train on nearshore buoys by borrowing wind from a neighbouring station.
 
 ---
 

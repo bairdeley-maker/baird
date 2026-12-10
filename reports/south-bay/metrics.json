@@ -1,0 +1,63 @@
+{
+  "location": "south-bay",
+  "name": "South Bay / Palos Verdes",
+  "buoy": "46025",
+  "tide_station": "9410660",
+  "test_year": 2025,
+  "train_hours": 312504,
+  "test_hours": 8745,
+  "years_used": [
+    1985,
+    2025
+  ],
+  "n_years": 41,
+  "model_params": {
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.5
+  },
+  "height": {
+    "mae": 0.2,
+    "baseline_mae_always_average": 0.292,
+    "r2": 0.517,
+    "range_90pct_coverage": 0.907,
+    "big_wave_threshold_m": 2.03,
+    "big_waves_avg_actual_m": 2.33,
+    "big_waves_avg_predicted_m": 2.18
+  },
+  "period": {
+    "mae": 2.392,
+    "baseline_mae_always_average": 2.784,
+    "r2": 0.182,
+    "range_90pct_coverage": 0.922
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.489,
+      "plunging": 0.511,
+      "surging": 0.0
+    },
+    "plunging_brier": 0.1959,
+    "plunging_brier_baseline": 0.2535,
+    "plunging_hit_rate_overall": 0.511,
+    "plunging_auc": 0.779,
+    "plunging_hit_rate_top10pct": 0.856
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 1.061110452853519,
+      "tide": 0.00661364831304286,
+      "water_temp": 0.06319772485651953
+    },
+    "period": {
+      "wind": 0.3478272265939008,
+      "tide": 0.0021285730653370916,
+      "water_temp": 0.020267248180110536
+    }
+  },
+  "shipped_model_trained_on_all_hours": true
+}

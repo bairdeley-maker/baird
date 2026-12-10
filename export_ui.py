@@ -1,13 +1,14 @@
 """Export the trained models so the web interface (ui/index.html) can run them in the browser.
 
 Each scikit-learn gradient-boosted model is a sum of small decision trees. This writes
-every tree's nodes into one compact binary file per location, plus a JSON file with the
+every tree's nodes into one compact binary blob per location (stored as base64 text in
+ui/models/<location>.model.txt), plus a JSON file with the
 location's settings, defaults, accuracy and the layout of the binary file.
 
 Run:  python export_ui.py            (after train.py)
 Then: python -m http.server 8000 -d ui    and open http://localhost:8000
 
-Binary layout (little-endian), N = total nodes, T = total trees:
+Blob layout before base64 (little-endian), N = total nodes, T = total trees:
   float64[N]  threshold for split nodes, value for leaves
   uint8[N]    feature index (255 = leaf)
   uint8[N]    1 if a missing value goes left
@@ -17,6 +18,7 @@ Binary layout (little-endian), N = total nodes, T = total trees:
 """
 from __future__ import annotations
 
+import base64
 import json
 
 import joblib
@@ -61,7 +63,10 @@ def export_location(key: str) -> None:
     blob = b"".join([np.concatenate(thr).tobytes(), np.concatenate(feat).tobytes(), np.concatenate(miss).tobytes(),
                      np.concatenate(left).tobytes(), np.concatenate(right).tobytes(),
                      np.array(counts, dtype=np.uint8).tobytes()])
-    (UI_DIR / "models" / f"{key}.bin").write_bytes(blob)
+    # stored as base64 text so it can be served anywhere that serves .txt
+    for old in UI_DIR.joinpath("models").glob(f"{key}.bin"):
+        old.unlink()
+    (UI_DIR / "models" / f"{key}.model.txt").write_text(base64.b64encode(blob).decode("ascii"))
     m = bundle["metrics"]
     meta = {
         "key": key, "name": loc.name, "spots": loc.spots, "buoy": loc.buoy, "buoy_desc": loc.buoy_desc,

@@ -1,0 +1,63 @@
+{
+  "location": "santa-barbara",
+  "name": "Santa Barbara / Ventura",
+  "buoy": "46053",
+  "tide_station": "9411340",
+  "test_year": 2023,
+  "train_hours": 227535,
+  "test_hours": 8743,
+  "years_used": [
+    1994,
+    2025
+  ],
+  "n_years": 31,
+  "model_params": {
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.5
+  },
+  "height": {
+    "mae": 0.301,
+    "baseline_mae_always_average": 0.443,
+    "r2": 0.452,
+    "range_90pct_coverage": 0.854,
+    "big_wave_threshold_m": 2.21,
+    "big_waves_avg_actual_m": 2.87,
+    "big_waves_avg_predicted_m": 1.86
+  },
+  "period": {
+    "mae": 2.097,
+    "baseline_mae_always_average": 2.804,
+    "r2": 0.351,
+    "range_90pct_coverage": 0.89
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.846,
+      "plunging": 0.154,
+      "surging": 0.0
+    },
+    "plunging_brier": 0.1141,
+    "plunging_brier_baseline": 0.1309,
+    "plunging_hit_rate_overall": 0.154,
+    "plunging_auc": 0.794,
+    "plunging_hit_rate_top10pct": 0.407
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 0.681763096386861,
+      "tide": 0.0032794562131568394,
+      "water_temp": 0.05290733542737591
+    },
+    "period": {
+      "wind": 0.44258594045664373,
+      "tide": 0.006096775447911577,
+      "water_temp": 0.10906400972423562
+    }
+  },
+  "shipped_model_trained_on_all_hours": true
+}

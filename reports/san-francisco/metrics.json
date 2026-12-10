@@ -1,0 +1,63 @@
+{
+  "location": "san-francisco",
+  "name": "San Francisco",
+  "buoy": "46026",
+  "tide_station": "9414290",
+  "test_year": 2023,
+  "train_hours": 290083,
+  "test_hours": 8751,
+  "years_used": [
+    1985,
+    2025
+  ],
+  "n_years": 41,
+  "model_params": {
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.5
+  },
+  "height": {
+    "mae": 0.421,
+    "baseline_mae_always_average": 0.655,
+    "r2": 0.556,
+    "range_90pct_coverage": 0.853,
+    "big_wave_threshold_m": 3.3,
+    "big_waves_avg_actual_m": 4.01,
+    "big_waves_avg_predicted_m": 2.92
+  },
+  "period": {
+    "mae": 2.239,
+    "baseline_mae_always_average": 2.632,
+    "r2": 0.244,
+    "range_90pct_coverage": 0.909
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.896,
+      "plunging": 0.104,
+      "surging": 0.0
+    },
+    "plunging_brier": 0.0836,
+    "plunging_brier_baseline": 0.0931,
+    "plunging_hit_rate_overall": 0.104,
+    "plunging_auc": 0.811,
+    "plunging_hit_rate_top10pct": 0.318
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 0.9176308174988558,
+      "tide": 0.0026319426615395805,
+      "water_temp": 0.030717950554583078
+    },
+    "period": {
+      "wind": 0.4018450977069043,
+      "tide": 0.010220539340540421,
+      "water_temp": 0.03685704610882697
+    }
+  },
+  "shipped_model_trained_on_all_hours": true
+}

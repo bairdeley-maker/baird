@@ -1,0 +1,63 @@
+{
+  "location": "orange-county",
+  "name": "Orange County",
+  "buoy": "46086",
+  "tide_station": "9410580",
+  "test_year": 2024,
+  "train_hours": 165758,
+  "test_hours": 8446,
+  "years_used": [
+    2003,
+    2025
+  ],
+  "n_years": 23,
+  "model_params": {
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.5
+  },
+  "height": {
+    "mae": 0.288,
+    "baseline_mae_always_average": 0.428,
+    "r2": 0.541,
+    "range_90pct_coverage": 0.871,
+    "big_wave_threshold_m": 2.66,
+    "big_waves_avg_actual_m": 3.17,
+    "big_waves_avg_predicted_m": 2.53
+  },
+  "period": {
+    "mae": 2.318,
+    "baseline_mae_always_average": 2.473,
+    "r2": 0.103,
+    "range_90pct_coverage": 0.889
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.759,
+      "plunging": 0.241,
+      "surging": 0.0
+    },
+    "plunging_brier": 0.1673,
+    "plunging_brier_baseline": 0.1827,
+    "plunging_hit_rate_overall": 0.241,
+    "plunging_auc": 0.702,
+    "plunging_hit_rate_top10pct": 0.363
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 0.8764662962360467,
+      "tide": 0.0004438551512931192,
+      "water_temp": 0.07259589133969224
+    },
+    "period": {
+      "wind": 0.2154302476658588,
+      "tide": 0.0018526926906626457,
+      "water_temp": 0.02868075738570967
+    }
+  },
+  "shipped_model_trained_on_all_hours": true
+}

@@ -1,0 +1,63 @@
+{
+  "location": "point-conception",
+  "name": "Point Conception / Central Coast",
+  "buoy": "46054",
+  "tide_station": "9412110",
+  "test_year": 2025,
+  "train_hours": 211520,
+  "test_hours": 7958,
+  "years_used": [
+    1994,
+    2025
+  ],
+  "n_years": 32,
+  "model_params": {
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.5
+  },
+  "height": {
+    "mae": 0.358,
+    "baseline_mae_always_average": 0.512,
+    "r2": 0.417,
+    "range_90pct_coverage": 0.897,
+    "big_wave_threshold_m": 3.55,
+    "big_waves_avg_actual_m": 4.02,
+    "big_waves_avg_predicted_m": 2.53
+  },
+  "period": {
+    "mae": 2.197,
+    "baseline_mae_always_average": 2.559,
+    "r2": 0.174,
+    "range_90pct_coverage": 0.91
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.955,
+      "plunging": 0.045,
+      "surging": 0.0
+    },
+    "plunging_brier": 0.0438,
+    "plunging_brier_baseline": 0.0438,
+    "plunging_hit_rate_overall": 0.045,
+    "plunging_auc": 0.747,
+    "plunging_hit_rate_top10pct": 0.048
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 0.6018508803438685,
+      "tide": 0.0016567642414089256,
+      "water_temp": 0.09396407867104128
+    },
+    "period": {
+      "wind": 0.37611634505631913,
+      "tide": 0.006612631723980966,
+      "water_temp": 0.08375123051758852
+    }
+  },
+  "shipped_model_trained_on_all_hours": true
+}

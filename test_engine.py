@@ -23,7 +23,7 @@ const cases = JSON.parse(fs.readFileSync(0, 'utf8'));
 const out = {};
 for (const [key, list] of Object.entries(cases)) {
   const meta = JSON.parse(fs.readFileSync(process.argv[2] + '/' + key + '.json'));
-  const b = fs.readFileSync(process.argv[2] + '/' + key + '.bin');
+  const b = Buffer.from(fs.readFileSync(process.argv[2] + '/' + key + '.model.txt', 'utf8'), 'base64');
   const eng = E.load(meta, b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
   out[key] = list.map(c => { const r = E.predict(eng, c); return [r.h, r.hLo, r.hHi, r.t, r.tLo, r.tHi, ...r.probs]; });
 }
@@ -49,7 +49,7 @@ def python_predict(bundle, c):
 def main() -> None:
     rng = np.random.default_rng(1)
     cases, expected = {}, {}
-    keys = [k for k in LOCATIONS if (ROOT / "ui" / "models" / f"{k}.bin").exists()]
+    keys = [k for k in LOCATIONS if (ROOT / "ui" / "models" / f"{k}.model.txt").exists()]
     for key in keys:
         bundle = joblib.load(model_path(key))
         lst = []

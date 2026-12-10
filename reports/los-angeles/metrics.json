@@ -1,0 +1,63 @@
+{
+  "location": "los-angeles",
+  "name": "Los Angeles (Santa Monica Bay)",
+  "buoy": "46025",
+  "tide_station": "9410840",
+  "test_year": 2025,
+  "train_hours": 312504,
+  "test_hours": 8745,
+  "years_used": [
+    1985,
+    2025
+  ],
+  "n_years": 41,
+  "model_params": {
+    "learning_rate": 0.03,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 200,
+    "l2_regularization": 1.0,
+    "max_features": 0.5
+  },
+  "height": {
+    "mae": 0.199,
+    "baseline_mae_always_average": 0.292,
+    "r2": 0.52,
+    "range_90pct_coverage": 0.907,
+    "big_wave_threshold_m": 2.03,
+    "big_waves_avg_actual_m": 2.33,
+    "big_waves_avg_predicted_m": 2.18
+  },
+  "period": {
+    "mae": 2.391,
+    "baseline_mae_always_average": 2.784,
+    "r2": 0.183,
+    "range_90pct_coverage": 0.92
+  },
+  "shape": {
+    "beach_slope": 0.03,
+    "actual_share": {
+      "spilling": 0.489,
+      "plunging": 0.511,
+      "surging": 0.0
+    },
+    "plunging_brier": 0.1967,
+    "plunging_brier_baseline": 0.2535,
+    "plunging_hit_rate_overall": 0.511,
+    "plunging_auc": 0.775,
+    "plunging_hit_rate_top10pct": 0.811
+  },
+  "importance_r2_drop": {
+    "height": {
+      "wind": 1.0575580960958828,
+      "tide": 0.004594929461451051,
+      "water_temp": 0.06449540917598233
+    },
+    "period": {
+      "wind": 0.3536476542279033,
+      "tide": 0.0043672971120207365,
+      "water_temp": 0.017518302984411743
+    }
+  },
+  "shipped_model_trained_on_all_hours": true
+}

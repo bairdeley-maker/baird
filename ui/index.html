@@ -305,12 +305,14 @@ async function loadRegion(key) {
   const st = $("status"); st.hidden = false;
   const meta = metas[key];
   st.textContent = `Loading the ${meta.name} model…`;
-  const res = await fetch(`models/${key}.bin`);
+  const res = await fetch(`models/${key}.model.txt`);
   if (!res.ok) throw new Error(`model file missing (${res.status})`);
-  const total = +res.headers.get("Content-Length") || meta.bytes;
+  const total = +res.headers.get("Content-Length") || Math.ceil(meta.bytes / 3) * 4;
   const reader = res.body.getReader(), parts = []; let got = 0;
   for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; st.textContent = `Loading the ${meta.name} model… ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`; }
-  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  const txt = new Uint8Array(got); let o = 0; for (const p of parts) { txt.set(p, o); o += p.length; }
+  const bin = atob(new TextDecoder().decode(txt).trim()), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   engines[key] = E.load(meta, buf.buffer); st.hidden = true;
   return engines[key];
 }
@@ -328,7 +330,7 @@ const PRESETS = [
   ["Winter NW storm", (m) => ({ wind: 15, dir: 315, same24: false, wind24: 13, dir24: 300, trend: 1, tide: 1.6, dT: -1.5 })],
 ];
 $("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join("");
-$("presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !metas[S.loc]) return; const m = metas[S.loc]; Object.assign(S, PRESETS[+b.dataset.i][1](m)); const [lo, hi] = m.defaults.train_range.wtmp_c; if (b.dataset.i === "3") S.wtmp = lo + (hi - lo) * 0.25; else if (b.dataset.i === "0") S.wtmp = lo + (hi - lo) * 0.6; sync(); update(); });
+$("presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !metas[S.loc]) return; const m = metas[S.loc]; Object.assign(S, PRESETS[+b.dataset.i][1](m)); const [lo, hi] = m.defaults.train_range.wtmp_c; if (b.dataset.i === "3") S.wtmp = lo + (hi - lo) * 0.25; else if (b.dataset.i === "0") S.wtmp = lo + (hi - lo) * 0.6; S.dir = Math.round(S.dir / 22.5) % 16 * 22.5; S.dir24 = Math.round(S.dir24 / 22.5) % 16 * 22.5; sync(); update(); });
 
 $("dir").innerHTML = $("dir24").innerHTML = C16.map((c, i) => `<option value="${i * 22.5}">${c} (${i * 22.5}°)</option>`).join("");
 $("dir").addEventListener("change", () => { S.dir = +$("dir").value; sync(); update(); });
