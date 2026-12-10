@@ -8,13 +8,15 @@ It's trained on up to 41 years of NOAA buoy records and comes with a browser int
 
 ## Use the interface
 
-```bash
-pip install -r requirements.txt
-python -m http.server 8000 -d ui      # then open http://localhost:8000
-```
+**Open it as a Claude artifact:** https://claude.ai/artifact/1oWoqRnYfycByhfSKSJDLX
 
-The trained models are already exported to `ui/models/`, so nothing needs to be trained
-first. Pick a region, set the wind, tide and water temperature, and the prediction updates
+Nothing to install: the page loads the trained models and runs them in your browser. It's
+private to its owner until shared from the artifact's page on claude.ai.
+
+To rebuild the artifact after retraining, run `python export_ui.py`, then publish the contents
+of `ui/` (`index.html`, `engine.js` and everything in `ui/models/`) as the artifact's files.
+
+Pick a region, set the wind, tide and water temperature, and the prediction updates
 as you move the controls. It shows the wave drawn to scale beside a 6 ft surfer, the 90%
 range, the period, the odds of each breaker shape and the surface conditions. Everything runs
 in your browser.
