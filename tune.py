@@ -52,7 +52,7 @@ def load_pool():
         X = build_features(d, loc.facing)
         y = pd.DataFrame({"height": d["wvht"], "period": d["dpd"],
                           "log_steepness": np.log(d["wvht"] / deep_water_wavelength(d["dpd"]))})
-        usable = y.notna().all(axis=1) & X[["wspd", "wtmp"]].notna().all(axis=1)
+        usable = np.isfinite(y).all(axis=1) & (y["height"] > 0.05) & X[["wspd", "wtmp"]].notna().all(axis=1)
         keep = usable & (d.index.year != choose_test_year(d))
         idx = np.flatnonzero(keep.to_numpy())[::STRIDE]
         pool[key] = (X.iloc[idx], y.iloc[idx], d.index.year.to_numpy()[idx])

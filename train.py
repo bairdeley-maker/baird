@@ -95,7 +95,8 @@ def train_location(key: str, refit: bool = True) -> dict:
     height, period = data["wvht"], data["dpd"]
     log_steep = np.log(height / deep_water_wavelength(period))
 
-    usable = height.notna() & period.notna() & X[["wspd", "wtmp"]].notna().all(axis=1)
+    # a wave height of (nearly) zero is a sensor fault, and it would make log-steepness infinite
+    usable = (height > 0.05) & period.notna() & np.isfinite(log_steep) & X[["wspd", "wtmp"]].notna().all(axis=1)
     test_year = choose_test_year(data)
     train = usable & (data.index.year != test_year)
     test = usable & (data.index.year == test_year)
