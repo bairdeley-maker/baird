@@ -1,109 +1,130 @@
-"""Download real ocean measurements from NOAA and build one hourly table.
+"""Download real ocean measurements from NOAA and build one hourly table per location.
 
 Sources
 - NOAA National Data Buoy Center (NDBC), historical standard meteorological data:
   wind speed, gusts, wind direction, wave height, wave period, water temperature.
+  Every year NOAA has published for the buoy is used (back to the 1980s/1990s).
 - NOAA CO-OPS tide predictions for a nearby tide station (hourly, metres above MLLW).
 
-Run:  python fetch_data.py
-Output: data/hourly_dataset.csv
+Run:  python fetch_data.py --all
+      python fetch_data.py --location los-angeles --location san-diego
+Output: data/<location>/hourly_dataset.csv
 """
 from __future__ import annotations
 
-import gzip
-import io
+import argparse
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
 
-from common import BUOY_ID, DATASET_PATH, RAW_DIR, TIDE_STATION, YEARS
+from common import RAW_DIR, dataset_path
+from locations import FIRST_YEAR, LAST_YEAR, LOCATIONS, get_location
+from ndbc_parse import parse_stdmet
 
 NDBC_URL = "https://www.ndbc.noaa.gov/data/historical/stdmet/{buoy}h{year}.txt.gz"
 TIDE_URL = ("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions"
             "&station={station}&begin_date={year}0101&end_date={year}1231&datum=MLLW"
             "&units=metric&time_zone=gmt&interval=h&format=json&application=wave_model")
 
-MISSING = {"WDIR": 999, "WSPD": 99, "GST": 99, "WVHT": 99, "DPD": 99, "APD": 99,
-           "MWD": 999, "WTMP": 999}
 
-
-def download(url: str, dest) -> bytes:
+def download(url: str, dest) -> bytes | None:
+    """Fetch a URL once and cache it. Returns None if NOAA has no such file (HTTP 404)."""
     if dest.exists():
         return dest.read_bytes()
-    for attempt in range(4):
+    for attempt in range(5):
         try:
-            with urllib.request.urlopen(url, timeout=60) as r:
+            with urllib.request.urlopen(url, timeout=90) as r:
                 data = r.read()
             dest.write_bytes(data)
             return data
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return None
+            err = exc
         except Exception as exc:  # network hiccup: back off and retry
-            if attempt == 3:
-                raise
-            print(f"  retrying {url} ({exc})", file=sys.stderr)
-            time.sleep(2 ** attempt)
+            err = exc
+        if attempt == 4:
+            raise err
+        print(f"  retrying {url} ({err})", file=sys.stderr)
+        time.sleep(2 ** attempt)
 
 
-def load_buoy_year(year: int) -> pd.DataFrame:
-    raw = download(NDBC_URL.format(buoy=BUOY_ID, year=year), RAW_DIR / f"{BUOY_ID}h{year}.txt.gz")
-    text = gzip.decompress(raw).decode()
-    lines = text.splitlines()
-    header = lines[0].lstrip("#").split()
-    df = pd.read_csv(io.StringIO("\n".join(lines[2:])), sep=r"\s+", header=None, names=header)
-    df["time"] = pd.to_datetime(dict(year=df["YY"], month=df["MM"], day=df["DD"],
-                                     hour=df["hh"], minute=df["mm"]), utc=True)
-    for col, bad in MISSING.items():
-        df.loc[df[col] >= bad, col] = np.nan
-    return df[["time", "WDIR", "WSPD", "GST", "WVHT", "DPD", "APD", "MWD", "WTMP"]]
+def buoy_year(buoy: str, year: int) -> pd.DataFrame | None:
+    raw = download(NDBC_URL.format(buoy=buoy, year=year), RAW_DIR / f"{buoy}h{year}.txt.gz")
+    return None if raw is None else parse_stdmet(raw)
+
+
+def tide_year(station: str, year: int) -> pd.Series | None:
+    raw = download(TIDE_URL.format(station=station, year=year), RAW_DIR / f"tide_{station}_{year}.json")
+    if raw is None:
+        return None
+    preds = json.loads(raw).get("predictions")
+    if not preds:
+        return None
+    return pd.Series([float(p["v"]) for p in preds],
+                     index=pd.to_datetime([p["t"] for p in preds], utc=True), name="tide_m")
 
 
 def to_hourly(df: pd.DataFrame) -> pd.DataFrame:
-    """Average the 10-minute readings into hourly values (directions as vectors)."""
+    """Average readings into hourly values (wind direction as a vector average)."""
     df = df.copy()
-    df["hour"] = df["time"].dt.floor("h")
     rad = np.deg2rad(df["WDIR"])
     df["_s"], df["_c"] = np.sin(rad), np.cos(rad)
-    agg = df.groupby("hour").agg(
+    agg = df.groupby(df.index.floor("h")).agg(
         wspd=("WSPD", "mean"), gst=("GST", "mean"), _s=("_s", "mean"), _c=("_c", "mean"),
         wvht=("WVHT", "mean"), dpd=("DPD", "mean"), apd=("APD", "mean"), wtmp=("WTMP", "mean"),
     )
     agg["wdir"] = (np.rad2deg(np.arctan2(agg["_s"], agg["_c"])) + 360) % 360
+    agg.index.name = "time"
     return agg.drop(columns=["_s", "_c"])
 
 
-def load_tide_year(year: int) -> pd.Series:
-    raw = download(TIDE_URL.format(station=TIDE_STATION, year=year),
-                   RAW_DIR / f"tide_{TIDE_STATION}_{year}.json")
-    preds = json.loads(raw)["predictions"]
-    s = pd.Series([float(p["v"]) for p in preds],
-                  index=pd.to_datetime([p["t"] for p in preds], utc=True), name="tide_m")
-    return s
+def build_location(key: str, pool: ThreadPoolExecutor) -> None:
+    loc = get_location(key)
+    years = list(range(FIRST_YEAR, LAST_YEAR + 1))
+    print(f"[{key}] buoy {loc.buoy} ({loc.buoy_desc}) + tide {loc.tide_station} ({loc.tide_desc})")
+    buoy_frames = [f for f in pool.map(lambda y: buoy_year(loc.buoy, y), years) if f is not None and len(f)]
+    if not buoy_frames:
+        raise SystemExit(f"No buoy data found for {loc.buoy}")
+    hourly = to_hourly(pd.concat(buoy_frames).sort_index())
+    hourly = hourly[~hourly.index.duplicated()]
+    first, last = hourly.index.min(), hourly.index.max()
+    tide_years = range(first.year, last.year + 1)
+    tide = pd.concat([t for t in pool.map(lambda y: tide_year(loc.tide_station, y), tide_years) if t is not None])
+    tide = tide[~tide.index.duplicated()].sort_index()
+
+    full_index = pd.date_range(first, last, freq="h", tz="UTC", name="time")
+    data = hourly.reindex(full_index)
+    data["tide_m"] = tide.reindex(full_index)
+    # nothing useful before the buoy's first reading with any wind/wave data
+    data = data.loc[data[["wspd", "wvht", "wtmp"]].notna().any(axis=1).idxmax():]
+    path = dataset_path(key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data.to_csv(path, float_format="%.3f")
+
+    usable = data[["wspd", "wdir", "wvht", "dpd", "wtmp", "tide_m"]].notna().all(axis=1)
+    print(f"[{key}] {len(data):,} hours, {data.index.min().date()} to {data.index.max().date()}; "
+          f"{usable.sum():,} hours ({usable.sum() / 8766:.1f} years) have every reading -> {path}")
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--location", action="append", default=[], help="location key (repeatable)")
+    ap.add_argument("--all", action="store_true", help="every location")
+    args = ap.parse_args()
+    keys = list(LOCATIONS) if args.all else args.location
+    if not keys:
+        ap.error("give --location KEY (repeatable) or --all. Keys: " + ", ".join(LOCATIONS))
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    buoy, tides = [], []
-    for year in YEARS:
-        print(f"{year}: buoy {BUOY_ID} + tide station {TIDE_STATION}")
-        buoy.append(load_buoy_year(year))
-        tides.append(load_tide_year(year))
-    hourly = to_hourly(pd.concat(buoy, ignore_index=True))
-    tide = pd.concat(tides).sort_index()
-    tide = tide[~tide.index.duplicated()]
-
-    full_index = pd.date_range(hourly.index.min(), hourly.index.max(), freq="h", tz="UTC")
-    data = hourly.reindex(full_index)
-    data["tide_m"] = tide.reindex(full_index)
-    data.index.name = "time"
-    DATASET_PATH.parent.mkdir(parents=True, exist_ok=True)
-    data.to_csv(DATASET_PATH, float_format="%.3f")
-
-    print(f"\nSaved {len(data):,} hours to {DATASET_PATH}")
-    print("Share of hours with each reading:")
-    print((data.notna().mean() * 100).round(1).to_string())
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for key in keys:
+            build_location(key, pool)
 
 
 if __name__ == "__main__":
