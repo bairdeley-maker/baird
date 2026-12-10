@@ -1,0 +1,30 @@
+{
+  "base (original)": {
+    "n_features": 21,
+    "height": 0.7030280138290178,
+    "period": 0.9102505485892448,
+    "log_steepness": 0.8054743860032182,
+    "score": 0.8062509828071603
+  },
+  "base + longer/steadier wind": {
+    "n_features": 34,
+    "height": 0.6989375579304556,
+    "period": 0.9060219160301713,
+    "log_steepness": 0.8003189376201089,
+    "score": 0.8017594705269119
+  },
+  "base + water-temp trends": {
+    "n_features": 24,
+    "height": 0.7002725227888295,
+    "period": 0.908443309727777,
+    "log_steepness": 0.8046448989576263,
+    "score": 0.8044535771580775
+  },
+  "all (wind + temp extras)": {
+    "n_features": 37,
+    "height": 0.6960868445892046,
+    "period": 0.9055662219646287,
+    "log_steepness": 0.8001334708632464,
+    "score": 0.8005955124723599
+  }
+}
